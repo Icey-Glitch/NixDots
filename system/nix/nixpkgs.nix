@@ -1,10 +1,19 @@
-{ self, ... }:
+{
+  self,
+  inputs,
+  ...
+}:
 {
   nixpkgs = {
     config.allowUnfree = true;
-    config.permittedInsecurePackages = [ "olm-3.2.16" ];
+    config.permittedInsecurePackages = [
+      "electron-25.9.0"
+      "olm-3.2.16"
+      "qtwebengine-5.15.19"
+    ];
 
     overlays = [
+      inputs.nur.overlays.default
       (final: prev: {
         linuxPackages_latest = prev.linuxPackages_latest.extend (
           _: lpprev: {

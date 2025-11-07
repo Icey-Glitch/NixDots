@@ -1,6 +1,7 @@
 {
   description = "fufexan's NixOS and Home-Manager flake";
 
+  # inputs are managed by tack: see .tack/pins.toml (edit with `tack add`/`tack update`)
   outputs =
     { self, ... }@args:
     let
@@ -23,8 +24,10 @@
         imports = [
           ./hosts
           ./lib
+          ./modules
           ./pkgs
           ./fmt-hooks.nix
+          inputs.agenix-rekey.flakeModule
         ];
 
         perSystem =
@@ -37,7 +40,11 @@
             devShells.default = pkgs.mkShell {
               packages = [
                 pkgs.git
+                pkgs.nil
+                pkgs.statix
+                pkgs.rage
                 config.packages.repl
+                config.agenix-rekey.package
                 inputs.tack.packages.${pkgs.stdenv.hostPlatform.system}.default
               ];
               name = "dots";

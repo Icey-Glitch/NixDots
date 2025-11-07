@@ -2,12 +2,11 @@
 {
   imports = [
     ./fonts.nix
-    ./gamemode.nix
-    ./games.nix
     ./home-manager.nix
-    ./hyprland
-    ./school.nix
+    ./obs-comp.nix
+    # ./qt.nix
     ./xdg.nix
+    ./school.nix
   ];
 
   programs = {

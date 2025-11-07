@@ -1,10 +1,21 @@
 {
-  main = [
+  "icey@thinkpad" = [
+    ../.
+    ./thinkpad
+  ];
+  "icey@macbook" = [
+    ../.
+    ./macbook
+  ];
+  "icey@io" = [
     ../.
     ./main
   ];
-
-  server = [
+  "icey@desktopm" = [
+    ../.
+    ./desktopm
+  ];
+  "icey@server" = [
     ../.
     ./server
   ];

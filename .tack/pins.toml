@@ -152,3 +152,77 @@ hyprutils = "hyprland/hyprutils"
 
 [inputs.helix]
 url = "github:helix-editor/helix"
+
+# ---- Icey-Glitch fork additions ----
+
+[inputs.agenix-rekey]
+url = "github:oddlama/agenix-rekey"
+follows = { nixpkgs = "nixpkgs" }
+
+# raf's fork of agsv1
+[inputs.ags]
+url = "github:NotAShelf/rags"
+follows = { nixpkgs = "nixpkgs", systems = "systems" }
+
+[inputs.arrpc]
+url = "github:notashelf/arrpc-flake"
+follows = { nixpkgs = "nixpkgs" }
+
+[inputs.arkenfox]
+url = "github:dwarfmaster/arkenfox-nixos"
+follows = { nixpkgs = "nixpkgs" }
+
+[inputs.betterfox]
+url = "github:HeitorAugustoLN/betterfox-nix"
+
+[inputs.chaotic]
+url = "github:chaotic-cx/nyx/nyxpkgs-unstable"
+follows = { home-manager = "hm" }
+
+[inputs.catppuccin]
+url = "github:catppuccin/nix"
+
+[inputs.flake-utils]
+url = "github:numtide/flake-utils"
+follows = { systems = "systems" }
+
+[inputs.yazi]
+url = "github:sxyazi/yazi"
+
+[inputs.matugen]
+url = "github:InioX/matugen"
+follows = { nixpkgs = "nixpkgs", systems = "systems" }
+
+[inputs.nixcord]
+url = "github:kaylorben/nixcord"
+
+[inputs.nix-vscode-extensions]
+url = "github:nix-community/nix-vscode-extensions?rev=32b832611420b11892ae164ace68cad8bae3a0ab"
+follows = { nixpkgs = "nixpkgs", flake-utils = "flake-utils" }
+
+[inputs.nixos-hardware]
+url = "github:NixOS/nixos-hardware/master"
+
+# xenhost declarative disk partitioning (nixos-anywhere deploy)
+[inputs.disko]
+url = "github:nix-community/disko"
+follows = { nixpkgs = "nixpkgs" }
+
+# DRAKVUF (core + Sandbox UI), packaged for xenhost. Absolute path on purpose:
+# the repo is copied to the store before eval, so a relative path would resolve
+# against that copy rather than the real filesystem.
+[inputs.xen-drakvuf-nix]
+url = "path:/home/icey/Git/xen-drakvuf-nix"
+follows = { nixpkgs = "nixpkgs" }
+
+[inputs.nixpkgs-qemu]
+url = "github:NixOS/nixpkgs?rev=6db86a5dd01229dfe74281a76a7e50b60cdff297"
+
+[inputs.nur]
+url = "github:nix-community/NUR"
+
+[inputs.nixos-vfio]
+url = "github:glanch/nixos-vfio/additional_device_xml"
+
+[inputs.vicinae]
+url = "github:vicinaehq/vicinae"

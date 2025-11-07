@@ -1,14 +1,4 @@
-{
-  imports = [
-    ./backlight.nix
-    ./gnome-services.nix
-    ./greetd.nix
-    ./kanata
-    ./location.nix
-    ./pipewire.nix
-    ./power.nix
-  ];
-
+_: {
   services = {
     dbus.implementation = "broker";
 

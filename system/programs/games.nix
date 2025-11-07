@@ -1,5 +1,12 @@
-{ pkgs, ... }:
 {
+  pkgs,
+  inputs,
+  ...
+}:
+{
+  imports = [
+    inputs.slippi.nixosModules.default
+  ];
   programs = {
     gamescope = {
       enable = true;
@@ -20,6 +27,11 @@
 
       # configured above
       gamescopeSession.enable = true;
+    };
+
+    nix-ld = {
+      enable = true;
+      libraries = pkgs.steam-run.args.multiPkgs pkgs;
     };
   };
 }

@@ -10,6 +10,12 @@
     ./power.nix
   ];
 
+  age.secrets.spotify = {
+    file = "${self}/secrets/spotify.age";
+    owner = "icey";
+    group = "users";
+  };
+
   boot = {
     kernelParams = [
       "amd_pstate=active"
@@ -19,12 +25,13 @@
     ];
   };
 
-  environment.systemPackages = [
-    (pkgs.writeShellScriptBin "wol-ganymede" ''
-      ssh toshiba "wol -v 50:eb:f6:bd:df:ce"
-      tailscale ping -c 3 --until-direct=false ganymede
-    '')
-  ];
+  # nh default flake
+  environment.variables.FLAKE = "/home/icey/Documents/code/dotfiles";
+
+  hardware = {
+    # xpadneo.enable = true;
+    sensor.iio.enable = true;
+  };
 
   networking.hostName = "io";
 
