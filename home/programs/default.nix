@@ -31,8 +31,6 @@
     # TODO: add back once it builds
     # zotero
 
-    inputs.nix-matlab.packages.${pkgs.stdenv.hostPlatform.system}.matlab
-
     # cursed but avoids re-declaring installPhase
     (claude-code.override {
       procps = symlinkJoin {
@@ -44,6 +42,4 @@
       };
     })
   ];
-
-  xdg.configFile."matlab/nix.sh".text = "INSTALL_DIR=$XDG_DATA_HOME/matlab/installation_2025b";
 }
