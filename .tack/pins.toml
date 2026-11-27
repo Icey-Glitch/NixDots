@@ -203,21 +203,6 @@ follows = { nixpkgs = "nixpkgs", flake-utils = "flake-utils" }
 [inputs.nixos-hardware]
 url = "github:NixOS/nixos-hardware/master"
 
-# xenhost declarative disk partitioning (nixos-anywhere deploy)
-[inputs.disko]
-url = "github:nix-community/disko"
-follows = { nixpkgs = "nixpkgs" }
-
-# DRAKVUF (core + Sandbox UI), packaged for xenhost. git+file so tack locks a
-# rev + narHash (tack path: pins are unlocked and break pure eval). Commit in
-# that repo, then `tack update xen-drakvuf-nix` to pick up changes.
-# Absolute path on purpose:
-# the repo is copied to the store before eval, so a relative path would resolve
-# against that copy rather than the real filesystem.
-[inputs.xen-drakvuf-nix]
-url = "git+file:///home/icey/Git/xen-drakvuf-nix"
-follows = { nixpkgs = "nixpkgs" }
-
 [inputs.nixpkgs-qemu]
 url = "github:NixOS/nixpkgs?rev=6db86a5dd01229dfe74281a76a7e50b60cdff297"
 

@@ -1,0 +1,35 @@
+name: Sync xen branch
+
+# The `xen` branch is main + the Xen dom0 / DRAKVUF hosts (desktopm-xen,
+# xenhost). Merge every push to main into it so it never falls behind.
+# If the merge conflicts, this job fails and the branch needs a manual merge:
+#   git switch xen && git merge main && git push
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-xen
+  cancel-in-progress: false
+
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: xen
+          fetch-depth: 0
+
+      - name: Merge main into xen
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          git merge --no-edit origin/main
+          git push origin HEAD:xen

@@ -8,7 +8,6 @@
     "betterfox": "github:HeitorAugustoLN/betterfox-nix",
     "catppuccin": "github:catppuccin/nix",
     "chaotic": "github:chaotic-cx/nyx/nyxpkgs-unstable",
-    "disko": "github:nix-community/disko",
     "flake-compat": "github:edolstra/flake-compat",
     "flake-parts": "github:hercules-ci/flake-parts",
     "flake-utils": "github:numtide/flake-utils",
@@ -44,7 +43,6 @@
     "uwu-colors": "github:q60/uwu_colors",
     "vicinae": "github:vicinaehq/vicinae",
     "vicinae-extensions": "github:vicinaehq/extensions",
-    "xen-drakvuf-nix": "git+file:///home/icey/Git/xen-drakvuf-nix",
     "yazi": "github:sxyazi/yazi",
     "zen-browser": "github:youwen5/zen-browser-flake"
   },
@@ -117,15 +115,6 @@
     "rev": "631a9a9088e79b6bce4a5f30b683a6fd30ba8bd0",
     "narHash": "sha256-8Y4AfHkMHNVkNNjsPVAabkmuZ48f1nulAA51yYRokVI=",
     "lastModified": 1795789042,
-    "public": true
-  },
-  "disko": {
-    "type": "github",
-    "owner": "nix-community",
-    "repo": "disko",
-    "rev": "44761d4f745b95e037458a0e57133c5700c8e320",
-    "narHash": "sha256-D35n2Q2v1KrlF9LS/pFl8Z3EBMJW6qvPw5q4HMbXXLg=",
-    "lastModified": 1795168368,
     "public": true
   },
   "flake-compat": {
@@ -430,14 +419,6 @@
     "rev": "181904331f5289b53ee3443f98cfa5441d399f35",
     "narHash": "sha256-UR269g8GwB5jywGcxqViVscjl8gtvRO9XjtCoGnUbSs=",
     "lastModified": 1793810868
-  },
-  "xen-drakvuf-nix": {
-    "type": "git",
-    "url": "file:///home/icey/Git/xen-drakvuf-nix",
-    "ref": "HEAD",
-    "rev": "f9c294cc5ba5b9fa0cc53d9f6b4502f088bf2411",
-    "narHash": "sha256-XI9DREi1G7wwa1cIVZdr0oSDO5W5PoyMv1MEgxZFyqw=",
-    "lastModified": 1793201351
   },
   "yazi": {
     "type": "github",
