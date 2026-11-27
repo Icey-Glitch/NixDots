@@ -7,7 +7,8 @@
 {
   services.hyprpaper = {
     enable = true;
-    package = inputs.hyprpaper.packages.${pkgs.stdenv.hostPlatform.system}.default;
+    # nixpkgs build comes from cache.nixos.org; the flake build isn't cached anywhere
+    package = pkgs.hyprpaper;
 
     importantPrefixes = [ "monitor" ];
 

@@ -1,6 +1,5 @@
 {
   config,
-  inputs,
   pkgs,
   ...
 }:
@@ -8,7 +7,8 @@
   programs.hyprlock = {
     enable = true;
 
-    package = inputs.hyprlock.packages.${pkgs.stdenv.hostPlatform.system}.hyprlock;
+    # nixpkgs build comes from cache.nixos.org; the flake build isn't cached anywhere
+    package = pkgs.hyprlock;
 
     settings = {
       general = {

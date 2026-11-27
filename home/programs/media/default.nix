@@ -17,7 +17,7 @@
     spotify
     nicotine-plus
 
-    # Streamio
+    # Stremio (dropped: built from source)
     # stremio
     syncplay
     supersonic
@@ -31,7 +31,6 @@
 
     # videos
     celluloid
-    self.packages.${pkgs.stdenv.hostPlatform.system}.stremio-linux-shell
 
     # torrents
     transmission_4-gtk

@@ -2,7 +2,6 @@
   pkgs,
   lib,
   config,
-  inputs,
   ...
 }:
 let
@@ -17,7 +16,8 @@ in
   services.hypridle = {
     enable = true;
 
-    package = inputs.hypridle.packages.${pkgs.stdenv.hostPlatform.system}.hypridle;
+    # nixpkgs build comes from cache.nixos.org; the flake build isn't cached anywhere
+    package = pkgs.hypridle;
 
     settings = {
       general = {
