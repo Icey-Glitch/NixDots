@@ -9,10 +9,10 @@
   ];
 
   home.packages = with pkgs; [
-    iaito
+    # iaito # broken in nixpkgs 2026-11: Qt 6.12 uic rejects AddressableItemList<> in .ui files
     maestral
     keepassxc
-    iaito
+    # iaito # broken in nixpkgs 2026-11: Qt 6.12 uic rejects AddressableItemList<> in .ui files
     cups
     #ansel
     hunspell
