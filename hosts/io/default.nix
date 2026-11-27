@@ -58,13 +58,4 @@
 
     linux-enable-ir-emitter.enable = true;
   };
-
-  users.users =
-    let
-      ids = import "${self}/secrets/identities.nix";
-    in
-    {
-      root.openssh.authorizedKeys.keys = [ ids.ganymede ];
-      mihai.openssh.authorizedKeys.keys = [ ids.mihai-ganymede ];
-    };
 }

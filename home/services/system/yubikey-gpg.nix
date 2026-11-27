@@ -27,7 +27,7 @@
       enableScDaemon = true;
 
       # Use pinentry for passphrase entry
-      pinentryPackage = pkgs.pinentry-gnome3;
+      pinentry.package = pkgs.pinentry-gnome3;
     };
   };
 
@@ -46,7 +46,7 @@
         RemoteForward /run/user/1000/gnupg/S.gpg-agent /run/user/1000/gnupg/S.gpg-agent.extra
         RemoteForward /run/user/1000/gnupg/S.gpg-agent.ssh /run/user/1000/gnupg/S.gpg-agent.ssh
     '';
-    forwardAgent = true;
+    settings."*".ForwardAgent = true;
   };
 
   home.packages = with pkgs; [

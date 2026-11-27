@@ -44,7 +44,7 @@
     "uwu-colors": "github:q60/uwu_colors",
     "vicinae": "github:vicinaehq/vicinae",
     "vicinae-extensions": "github:vicinaehq/extensions",
-    "xen-drakvuf-nix": "path:/home/icey/Git/xen-drakvuf-nix",
+    "xen-drakvuf-nix": "git+file:///home/icey/Git/xen-drakvuf-nix",
     "yazi": "github:sxyazi/yazi",
     "zen-browser": "github:youwen5/zen-browser-flake"
   },
@@ -229,20 +229,21 @@
     "type": "github",
     "owner": "hyprwm",
     "repo": "hyprqt6engine",
-    "rev": "d0ce29ca5471f406c71558cd9453573686b8c976",
-    "narHash": "sha256-UQQue60zRgkz4KqqAyVZlVqGvdGZcj5BuWV9SlbURis=",
-    "lastModified": 1786465893,
+    "rev": "f7725d0cf5b4c8046cd4765fd768e534fbf8c122",
+    "narHash": "sha256-A/WlSqgRxIN89fwS/faOQarCW11Hv7hmoQV9hu15I2Y=",
+    "lastModified": 1794327961,
     "patched": {
-      "path": "/nix/store/9f6svg7lycqfl14dh9bc9xzjbl8jqk66-source",
-      "narHash": "sha256-lPWoUouI3D1cOIE11EqrvJ7AbXA03Shf0huXnOW96CA=",
-      "lastModified": 1786465893,
+      "path": "/nix/store/n3yxpp3fjb39l51q4jk35yai1k8j3jbx-source",
+      "narHash": "sha256-nYJoICyTN/snoqgYjrd5m1MfxrYst+1CbCkt4CVcO4E=",
+      "lastModified": 1794327961,
       "patches": [
         {
           "source": "patches/hyprqt6engine/hyprqt6engine-portal-follow.patch",
           "file": "patches/hyprqt6engine/hyprqt6engine-portal-follow.patch",
           "sha256": "286568a0929f67d589caf8f77dcca19bf66f74d07c7ea96cacddadbec3ef13b1"
         }
-      ]
+      ],
+      "diff": "e856e184f04f0a1f53321ce9f028dfaccaa60e436baf4091d75d8256d6faa058"
     }
   },
   "lanzaboote": {
@@ -431,12 +432,12 @@
     "lastModified": 1793810868
   },
   "xen-drakvuf-nix": {
-    "type": "path",
-    "path": "/home/icey/Git/xen-drakvuf-nix",
-    "lastModified": 1793201376,
-    "mtimeNanos": 1793201376493921206,
-    "treeSize": 751584,
-    "treeEntries": 259
+    "type": "git",
+    "url": "file:///home/icey/Git/xen-drakvuf-nix",
+    "ref": "HEAD",
+    "rev": "f9c294cc5ba5b9fa0cc53d9f6b4502f088bf2411",
+    "narHash": "sha256-XI9DREi1G7wwa1cIVZdr0oSDO5W5PoyMv1MEgxZFyqw=",
+    "lastModified": 1793201351
   },
   "yazi": {
     "type": "github",

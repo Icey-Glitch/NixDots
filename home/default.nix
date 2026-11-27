@@ -7,7 +7,6 @@
   imports = [
     ./wallpaper.nix
     ./terminal
-    inputs.nur.modules.homeManager.default
     #inputs.betterfox.hmModules.default
     inputs.catppuccin.homeModules.catppuccin
     inputs.nix-index-db.homeModules.nix-index

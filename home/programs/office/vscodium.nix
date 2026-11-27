@@ -7,7 +7,7 @@
   programs.vscode = {
     enable = true;
     package = pkgs.vscodium;
-    userSettings = {
+    profiles.default.userSettings = {
       # Workbench
       "window.menuBarVisibility" = "toggle";
       "workbench.sideBar.location" = "left";

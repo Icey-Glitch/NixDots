@@ -205,7 +205,7 @@
           "${mod}/programs/home-manager.nix"
           {
             home-manager = {
-              users.icey.imports = homeImports.server;
+              users.icey.imports = homeImports."icey@server";
               extraSpecialArgs = specialArgs;
               backupFileExtension = ".hm-backup";
             };

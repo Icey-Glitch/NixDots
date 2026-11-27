@@ -64,8 +64,8 @@
   # set unconditionally here so this module is self-contained regardless of
   # which host imports it, rather than assuming some other host-specific
   # file already sets them (true for desktopm via system/core/boot.nix, but
-  # not guaranteed for a fresh host like xenhost).
-  boot.initrd.systemd.enable = true;
+  # not guaranteed for a fresh host like xenhost). systemd initrd is now the
+  # only initrd in nixpkgs, so it no longer needs setting.
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
 

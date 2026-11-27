@@ -208,11 +208,14 @@ url = "github:NixOS/nixos-hardware/master"
 url = "github:nix-community/disko"
 follows = { nixpkgs = "nixpkgs" }
 
-# DRAKVUF (core + Sandbox UI), packaged for xenhost. Absolute path on purpose:
+# DRAKVUF (core + Sandbox UI), packaged for xenhost. git+file so tack locks a
+# rev + narHash (tack path: pins are unlocked and break pure eval). Commit in
+# that repo, then `tack update xen-drakvuf-nix` to pick up changes.
+# Absolute path on purpose:
 # the repo is copied to the store before eval, so a relative path would resolve
 # against that copy rather than the real filesystem.
 [inputs.xen-drakvuf-nix]
-url = "path:/home/icey/Git/xen-drakvuf-nix"
+url = "git+file:///home/icey/Git/xen-drakvuf-nix"
 follows = { nixpkgs = "nixpkgs" }
 
 [inputs.nixpkgs-qemu]
