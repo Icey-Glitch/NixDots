@@ -29,5 +29,58 @@
       bitdepth = 10,
       vrr      = 0,
     })
+
+    -------------------------------------------------------------
+    ---- HDR (AW2725D), Windows "Use HDR"-style ----------------
+    -------------------------------------------------------------
+    -- The desktop stays in HDR (BT.2020 + PQ) all the time, like Windows with
+    -- "Use HDR" on. HDR clients (mpv gpu-next, HDR games via wine-wayland,
+    -- browsers with Wayland color management) pass through untouched; SDR
+    -- windows are mapped into the HDR signal using the sdr_* values below.
+    -- SUPER+ALT+B toggles HDR <-> SDR, mirroring Windows' Win+Alt+B. A config
+    -- reload puts the monitor back in HDR.
+    local HDR_OUTPUT = "desc:Dell Inc. AW2725D CC19584"
+
+    local HDR_ON = {
+      output = HDR_OUTPUT,
+      cm = "hdr",
+      -- How bright SDR white is, in nits: the equivalent of Windows'
+      -- "SDR content brightness" slider. 80 (Hyprland's default) is very dim
+      -- on an OLED; raise or lower to taste.
+      sdr_max_luminance = 250,
+      -- SDR black in nits. The 0.2 default lifts blacks; keep OLED black black.
+      sdr_min_luminance = 0.005,
+      -- Decode SDR with gamma 2.2, the way SDR monitors actually display it.
+      -- Windows uses piecewise sRGB here, which is why SDR looks washed out
+      -- in Windows HDR mode.
+      sdr_eotf = "gamma22",
+      sdrbrightness = 1.0,
+      sdrsaturation = 1.0,
+    }
+
+    local HDR_OFF = {
+      output = HDR_OUTPUT,
+      cm = "srgb",
+    }
+
+    hl.monitor(HDR_ON)
+
+    -- With HDR toggled off, still switch to HDR for fullscreen HDR content
+    -- (this is Hyprland's default, set explicitly so it's visible).
+    hl.config({
+      render = {
+        cm_auto_hdr = 1,
+      },
+    })
+
+    local hdr_enabled = true
+    hl.bind(mod .. " + ALT + B", function()
+      hdr_enabled = not hdr_enabled
+      hl.monitor(hdr_enabled and HDR_ON or HDR_OFF)
+      hl.notification.create({
+        text = hdr_enabled and "HDR on" or "HDR off",
+        duration = 2000,
+      })
+    end)
   '';
 }
