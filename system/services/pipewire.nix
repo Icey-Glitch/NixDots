@@ -9,15 +9,30 @@
 
     wireplumber.extraConfig."wireplumber.profiles".main."monitor.libcamera" = "disabled";
 
+    # Let the graph run at the source's rate instead of resampling everything
+    # to 48 kHz (44.1 kHz music, hi-res files). PipeWire switches rate when the
+    # device is idle or only one rate is playing, and falls back to the nearest
+    # rate the hardware supports.
+    extraConfig.pipewire."10-clock-rates"."context.properties"."default.clock.allowed-rates" = [
+      44100
+      48000
+      88200
+      96000
+      176400
+      192000
+    ];
+
+    # Resampler quality for when resampling still happens (two rates at once,
+    # the 48 kHz DeepFilter mic). Default is 4; 10 is cleaner and cheap.
+    extraConfig.pipewire."10-resample-quality"."stream.properties"."resample.quality" = 10;
+    extraConfig.pipewire-pulse."10-resample-quality"."stream.properties"."resample.quality" = 10;
+    extraConfig.client."10-resample-quality"."stream.properties"."resample.quality" = 10;
+
     # Stolen from TLATER
     extraLadspaPackages = [ pkgs.deepfilternet ];
     extraConfig.pipewire."99-input-denoising" = {
       "context.properties" = {
-        "link.max-buffers" = 16;
-        "core.daemon" = true;
-        "core.name" = "pipewire-0";
         "module.x11.bell" = false;
-        "module.access" = true;
         "module.jackdbus-detect" = false;
       };
 

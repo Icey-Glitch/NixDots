@@ -28,6 +28,19 @@
 
   services.xserver.videoDrivers = [ "nvidia" ];
 
+  # Audio goes through the Volt 1. Hide the outputs that are never used: the
+  # motherboard's optical out and the GPU's HDMI audio (the Acer's speakers).
+  # Remove a match here to bring one back.
+  services.pipewire.wireplumber.extraConfig."50-hide-unused-outputs"."monitor.alsa.rules" = [
+    {
+      matches = [
+        { "node.name" = "alsa_output.pci-0000_00_1f.3.iec958-stereo"; }
+        { "node.name" = "alsa_output.pci-0000_01_00.1.hdmi-stereo"; }
+      ];
+      actions.update-props."node.disabled" = true;
+    }
+  ];
+
   hardware = {
     cpu.intel.updateMicrocode = true;
 
