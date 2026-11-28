@@ -8,6 +8,11 @@ PersistentProperties {
     property var preferredMonitor: {
         // Filter out fallback screens
         const screens = [...Quickshell.screens].filter(e => !e.name.startsWith("FALLBACK"));
+        // Multi-monitor hosts pick their output by connector name (e.g. HDMI-A-1).
+        const wanted = Quickshell.env("QS_MONITOR");
+        const named = wanted ? screens.find(e => e.name == wanted) : undefined;
+        if (named)
+            return named;
         // TODO: this is fragile, come up with a better approach
         if (screens.length == 1)
             return screens[0];
