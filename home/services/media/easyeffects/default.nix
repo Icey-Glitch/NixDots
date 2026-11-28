@@ -8,7 +8,11 @@
 #
 # Bands are built the way EasyEffects' own "Import APO" does it
 # (src/equalizer_apo.cpp): APO (DR) band mode, preamp as the input gain.
-{ lib, ... }:
+#
+# Vicinae: every preset gets an "EQ: <preset>" script command, plus
+# "EQ: Toggle Bypass" and "EQ: Current Preset". They talk to the running
+# EasyEffects over its local socket ($XDG_RUNTIME_DIR/EasyEffectsServer).
+{ lib, pkgs, ... }:
 let
   autoeqDir = ./autoeq;
 
@@ -100,12 +104,63 @@ let
   files = lib.filterAttrs (n: t: t == "regular" && lib.hasSuffix ".txt" n) (
     builtins.readDir autoeqDir
   );
+
+  presetNames = map (lib.removeSuffix ".txt") (lib.attrNames files);
+
+  # Sends one command to EasyEffects and prints its reply (if any).
+  ee = pkgs.writeShellScript "ee-cmd" ''
+    sock="''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/EasyEffectsServer"
+    if [ ! -S "$sock" ]; then
+      echo "EasyEffects isn't running"
+      exit 1
+    fi
+    printf '%s\n' "$1" | ${pkgs.socat}/bin/socat -t 1 - UNIX-CONNECT:"$sock"
+  '';
+
+  # A Vicinae (Raycast-compatible) script command.
+  mkScript = title: body: {
+    source = pkgs.writeShellScript "vicinae-${lib.toLower (lib.replaceStrings [ " " ] [ "-" ] title)}" ''
+      # @raycast.schemaVersion 1
+      # @raycast.title ${title}
+      # @raycast.mode silent
+      # @raycast.icon 🎧
+      # @raycast.packageName EasyEffects
+      ${body}
+    '';
+  };
+
+  slug = name: lib.toLower (lib.replaceStrings [ " " "(" ")" ] [ "-" "" "" ] name);
 in
 {
   services.easyeffects = {
     enable = true;
-    extraPresets = lib.mapAttrs' (
-      name: _: lib.nameValuePair (lib.removeSuffix ".txt" name) (mkPreset (autoeqDir + "/${name}"))
-    ) files;
+    extraPresets = lib.listToAttrs (
+      map (name: lib.nameValuePair name (mkPreset (autoeqDir + "/${name}.txt"))) presetNames
+    );
   };
+
+  xdg.dataFile =
+    lib.listToAttrs (
+      map (
+        name:
+        lib.nameValuePair "vicinae/scripts/eq-${slug name}.sh" (
+          mkScript "EQ: ${name}" ''
+            ${ee} ${lib.escapeShellArg "load_preset:output:${name}"} >/dev/null || exit 1
+            ${ee} "global_bypass:0" >/dev/null
+            echo ${lib.escapeShellArg "EQ: ${name}"}
+          ''
+        )
+      ) presetNames
+    )
+    // {
+      "vicinae/scripts/eq-toggle-bypass.sh" = mkScript "EQ: Toggle Bypass" ''
+        ${ee} "toggle_global_bypass" >/dev/null || exit 1
+        if [ "$(${ee} get_global_bypass)" = 1 ]; then echo "EQ off (bypassed)"; else echo "EQ on"; fi
+      '';
+      "vicinae/scripts/eq-current-preset.sh" = mkScript "EQ: Current Preset" ''
+        preset=$(${ee} "get_last_loaded_preset:output") || exit 1
+        if [ "$(${ee} get_global_bypass)" = 1 ]; then state=" (bypassed)"; else state=""; fi
+        echo "EQ: ''${preset:-none}$state"
+      '';
+    };
 }
