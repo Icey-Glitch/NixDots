@@ -73,6 +73,15 @@
       },
     })
 
+    -- HDR tone mapping: use the "limited" curve everywhere. The default curve
+    -- is Reinhard-style and compresses the whole range, not just highlights:
+    -- for a movie mastered at 4000 nits on this 1015-nit panel it puts
+    -- 203-nit paper white at ~123 nits and 1000-nit highlights at ~348, so
+    -- HDR video looks dim and flat. "limited" leaves everything below a
+    -- ~500-nit knee untouched and only rolls off the highlights above it.
+    -- Content that fits the panel (most games) isn't tone mapped either way.
+    hl.window_rule({ match = { class = ".*" }, tonemap = "limited" })
+
     local hdr_enabled = true
     hl.bind(mod .. " + ALT + B", function()
       hdr_enabled = not hdr_enabled

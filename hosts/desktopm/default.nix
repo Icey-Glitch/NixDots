@@ -7,6 +7,7 @@
   imports = [
     ./hardware-configuration.nix
     ./hyprland.nix
+    ./nix-builder.nix
   ];
 
   boot = {
