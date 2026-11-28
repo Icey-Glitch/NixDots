@@ -15,6 +15,7 @@
     # services
     ../../services/waybar
     ../../services/system/yubikey-gpg.nix
+    ../../services/media/easyeffects
 
     # system services
     ../../services/system/polkit-agent.nix
