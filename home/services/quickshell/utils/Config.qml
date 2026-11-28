@@ -16,7 +16,10 @@ PersistentProperties {
         // TODO: this is fragile, come up with a better approach
         if (screens.length == 1)
             return screens[0];
-        return [...Quickshell.screens].find(e => e.name == "eDP-1");
+        // Never return undefined: windows given no screen are destroyed and don't
+        // come back when the screen reappears (e.g. a monitor that disconnects in
+        // standby). Fall back to any screen; the binding moves them back later.
+        return screens.find(e => e.name == "eDP-1") ?? screens[0];
     }
 
     readonly property int notificationExpireTimeout: 5000
