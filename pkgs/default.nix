@@ -14,22 +14,44 @@
         # instant repl with automatic flake loading
         repl = pkgs.callPackage ./repl { };
 
-        # dark.jpg + light.jpg: brightness/contrast-adjusted variants of one
-        # source. -modulate is brightness,saturation,hue (%); -resize scales down
-        # (no crop, preserving aspect) so hyprpaper's `cover` fits each monitor.
+        # <n>-dark.jpg + <n>-light.jpg per photo: brightness/contrast-adjusted
+        # variants. -modulate is brightness,saturation,hue (%); -resize scales
+        # down (no crop, preserving aspect) so hyprpaper's `cover` fits each
+        # monitor. dark.jpg/light.jpg are photo 0, for hyprlock and startup.
         wallpapers =
           let
-            wallpaperSrc = pkgs.fetchurl {
-              name = "wallpaper-source.jpg";
-              url = "https://images.unsplash.com/photo-1673368777914-a3bdac42c5e0?ixlib=rb-4.1.0&q=100&fm=jpg&cs=srgb&dl=rafael-garcin-L7sDY9KL9G8-unsplash.jpg";
-              hash = "sha256-K6ksD7ylUzuHGk7MxdcLUSkM5PAx0Qm/R8yLWyDs8c8=";
-            };
+            # Kept out of the repo in an encrypted zip in R2; Nix can't prompt
+            # for its password, so pkgs/wallpaper/wallpaper.sh fetch decrypts
+            # the photos into the store once per machine and this requires them.
+            sources = map (
+              f:
+              pkgs.requireFile {
+                inherit (f) name hash;
+                message = ''
+                  The wallpapers are not in the Nix store yet. Run this and enter
+                  the zip password:
+
+                    ./pkgs/wallpaper/wallpaper.sh fetch
+                '';
+              }
+            ) (builtins.fromJSON (builtins.readFile ./wallpaper/wallpaper.json)).files;
           in
-          pkgs.runCommand "wallpapers" { nativeBuildInputs = [ pkgs.imagemagick ]; } ''
-            mkdir -p $out
-            magick ${wallpaperSrc} -modulate 65 -resize 2560x -strip $out/dark.jpg
-            magick ${wallpaperSrc} -modulate 128 -brightness-contrast 0x-8 -resize 2560x -strip $out/light.jpg
-          '';
+          pkgs.runCommand "wallpapers"
+            {
+              nativeBuildInputs = [ pkgs.imagemagick ];
+              passthru.count = builtins.length sources;
+            }
+            ''
+              mkdir -p $out
+              i=0
+              for src in ${pkgs.lib.concatStringsSep " " sources}; do
+                magick "$src" -modulate 65 -resize 2560x -strip $out/$i-dark.jpg
+                magick "$src" -modulate 128 -brightness-contrast 0x-8 -resize 2560x -strip $out/$i-light.jpg
+                i=$((i + 1))
+              done
+              ln -s 0-dark.jpg $out/dark.jpg
+              ln -s 0-light.jpg $out/light.jpg
+            '';
 
         bibata-hyprcursor = pkgs.callPackage ./bibata-hyprcursor { };
 
