@@ -22,6 +22,12 @@
           enabled = false,
         },
       },
+      -- SDR-only panels: Hyprland's colour management (on by default) remaps
+      -- SDR content and shifts the colours, so leave the output untouched.
+      render = {
+        cm_enabled  = false,
+        cm_auto_hdr = 0,
+      },
     })
   '';
 }
