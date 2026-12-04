@@ -61,6 +61,15 @@
 
   security.tpm2.enable = true;
 
+  # powertop --auto-tune puts every USB device into autosuspend, so mice and
+  # keyboards drop out for a moment. Turn it back off for HID devices.
+  powerManagement.powertop.postStart = ''
+    for intf in /sys/bus/usb/drivers/usbhid/*:*; do
+      ctl="$(readlink -f "$intf")/../power/control"
+      [ -w "$ctl" ] && echo on > "$ctl" || true
+    done
+  '';
+
   environment.variables.LIBVA_DRIVER_NAME = "iHD";
 
   services = {
