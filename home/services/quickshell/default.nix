@@ -49,6 +49,13 @@ in
 {
   home.packages = [ quickshell ];
 
+  # The QML lives next to this file; ship it with the generation so the
+  # services work on a fresh machine without a manual symlink.
+  xdg.configFile."quickshell".source = lib.cleanSourceWith {
+    src = ./.;
+    filter = path: _: !(lib.hasSuffix ".nix" path || lib.hasSuffix ".md" path);
+  };
+
   home.sessionVariables.QML2_IMPORT_PATH = QML2_IMPORT_PATH;
 
   systemd.user.services = {
