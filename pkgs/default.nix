@@ -14,8 +14,9 @@
         # instant repl with automatic flake loading
         repl = pkgs.callPackage ./repl { };
 
-        # <n>-dark.jpg + <n>-light.jpg per photo: brightness/contrast-adjusted
-        # variants. -modulate is brightness,saturation,hue (%); -resize scales
+        # <n>-dark.jpg + <n>-light.jpg per photo: darker/lighter variants via a
+        # gamma curve (pow >1 darkens, <1 lightens; 0 and 1 stay put, unlike
+        # -modulate/-brightness-contrast, which clipped both ends); -resize scales
         # down (no crop, preserving aspect) so hyprpaper's `cover` fits each
         # monitor. dark.jpg/light.jpg are photo 0, for hyprlock and startup.
         wallpapers =
@@ -45,8 +46,12 @@
               mkdir -p $out
               i=0
               for src in ${pkgs.lib.concatStringsSep " " sources}; do
-                magick "$src" -modulate 65 -resize 2560x -strip $out/$i-dark.jpg
-                magick "$src" -modulate 128 -brightness-contrast 0x-8 -resize 2560x -strip $out/$i-light.jpg
+                # resize in linear light, then a gamma curve: it moves the
+                # midtones but pins black and white, so nothing clips or crushes
+                magick "$src" -colorspace RGB -resize 2560x -colorspace sRGB \
+                  -evaluate pow 1.25 -strip -quality 95 $out/$i-dark.jpg
+                magick "$src" -colorspace RGB -resize 2560x -colorspace sRGB \
+                  -evaluate pow 0.8 -strip -quality 95 $out/$i-light.jpg
                 i=$((i + 1))
               done
               ln -s 0-dark.jpg $out/dark.jpg
