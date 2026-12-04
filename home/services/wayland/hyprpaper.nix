@@ -9,17 +9,24 @@ let
   wp = config.theme.wallpaper;
   hyprctl = "${inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.default}/bin/hyprctl";
 
-  # wallpaper-set [next|current] [dark|light]
+  # wallpaper-set [next|random|current] [dark|light]
   # Shows wallpaper <index> in the given mode (default: from the freedesktop
-  # color-scheme, which darkman sets). The index persists across logins.
+  # color-scheme, which darkman sets). `random` picks a different photo than
+  # the current one. The index persists across logins.
   wallpaper-set = pkgs.writeShellScriptBin "wallpaper-set" ''
     state="''${XDG_STATE_HOME:-$HOME/.local/state}/wallpaper-index"
     idx="$(cat "$state" 2>/dev/null || echo 0)"
     case "$idx" in ''' | *[!0-9]*) idx=0 ;; esac
     idx=$((idx % ${toString wp.count}))
-    if [ "''${1:-current}" = next ]; then
-      idx=$(((idx + 1) % ${toString wp.count}))
-    fi
+    case "''${1:-current}" in
+      next) idx=$(((idx + 1) % ${toString wp.count})) ;;
+      random)
+        # offset 1..count-1 so the photo always changes
+        if [ ${toString wp.count} -gt 1 ]; then
+          idx=$(((idx + 1 + RANDOM % (${toString wp.count} - 1)) % ${toString wp.count}))
+        fi
+        ;;
+    esac
 
     mode="''${2:-}"
     if [ -z "$mode" ]; then
@@ -64,27 +71,29 @@ in
     ${lib.getExe wallpaper-set} current "$1"
   '';
 
-  # Rotate through every wallpaper in the zip, one step per interval.
-  systemd.user.services.wallpaper-rotate = {
+  # Hyprland's event socket -> wallpaper-set: a random photo on every
+  # workspace switch (the `workspace>>` event; moving focus to the other
+  # monitor sends only `focusedmon>>`, so it doesn't change the wallpaper).
+  systemd.user.services.wallpaper-on-workspace = {
     Unit = {
-      Description = "Rotate to the next wallpaper";
+      Description = "Change the wallpaper on every workspace switch";
       After = [ "hyprpaper.service" ];
       Requisite = [ "hyprpaper.service" ];
-    };
-    Service = {
-      Type = "oneshot";
-      ExecStart = "${lib.getExe wallpaper-set} next";
-    };
-  };
-
-  systemd.user.timers.wallpaper-rotate = {
-    Unit = {
-      Description = "Rotate the wallpaper every 30 minutes";
       PartOf = [ "graphical-session.target" ];
     };
-    Timer = {
-      OnActiveSec = "30min";
-      OnUnitActiveSec = "30min";
+    Service = {
+      ExecStart = lib.getExe (
+        pkgs.writeShellScriptBin "wallpaper-on-workspace" ''
+          sock="$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket2.sock"
+          ${lib.getExe pkgs.socat} -U - "UNIX-CONNECT:$sock" | while IFS= read -r line; do
+            case "$line" in
+              'workspace>>'*) ${lib.getExe wallpaper-set} random ;;
+            esac
+          done
+        ''
+      );
+      Restart = "always";
+      RestartSec = 2;
     };
     Install.WantedBy = [ "graphical-session.target" ];
   };
