@@ -4,7 +4,10 @@
   ...
 }:
 {
-  imports = [ ./hardware-configuration.nix ];
+  imports = [
+    ./hardware-configuration.nix
+    ./hyprland.nix
+  ];
 
   boot = {
     kernelPackages = lib.mkForce pkgs.linuxPackages_latest;
