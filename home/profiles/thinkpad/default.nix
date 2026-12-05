@@ -40,5 +40,8 @@
   };
   cfirefox.extraConfig = ''
     user_pref("layout.css.devPixelsPerPx", "1.5");
+    // UHD 620 (Kaby Lake-R) decodes H.264/HEVC/VP8/VP9 in hardware but not
+    // AV1; with AV1 off, YouTube & co. serve VP9 instead of software dav1d.
+    user_pref("media.av1.enabled", false);
   '';
 }
