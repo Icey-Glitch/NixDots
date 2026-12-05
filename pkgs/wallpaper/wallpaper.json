@@ -1,8 +1,17 @@
 {
   "url": "https://pub-2392f5abb4a64f6d95337902cdfa7ccf.r2.dev/nixdots/wallpapers.zip",
   "files": [
-    { "name": "_DSC1206.png", "hash": "sha256-nBaC3gk1c1CoyYWHximrdAIcn3EwiX/Sw/ULjAbjjxY=" },
-    { "name": "_DSC0625.png", "hash": "sha256-ZUbU7JoPcQnJTIZ68akxIhP1rv5P5jb2v/y6kl0bD3Y=" },
-    { "name": "_DSC0158_5.jpg", "hash": "sha256-QT4SfXc4p4/lNGQO7tIUfHPc01mS9HLXjNjfoztRJ8Q=" }
+    {
+      "name": "_DSC1206.png",
+      "hash": "sha256-nBaC3gk1c1CoyYWHximrdAIcn3EwiX/Sw/ULjAbjjxY="
+    },
+    {
+      "name": "_DSC0625.png",
+      "hash": "sha256-ZUbU7JoPcQnJTIZ68akxIhP1rv5P5jb2v/y6kl0bD3Y="
+    },
+    {
+      "name": "_DSC0158_5.jpg",
+      "hash": "sha256-QT4SfXc4p4/lNGQO7tIUfHPc01mS9HLXjNjfoztRJ8Q="
+    }
   ]
 }
