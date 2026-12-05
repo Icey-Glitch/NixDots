@@ -102,6 +102,10 @@ hl.config({
 	misc = {
 		bell_sound = bell_sound,
 		force_default_wallpaper = 0,
+		-- hyprpaper briefly drops the old image while loading the next one;
+		-- show plain background_color then, not the Hyprland logo/splash
+		disable_hyprland_logo = true,
+		disable_splash_rendering = true,
 		animate_mouse_windowdragging = false,
 		vrr = 2,
 		mouse_move_enables_dpms = true,
