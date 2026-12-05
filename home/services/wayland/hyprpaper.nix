@@ -75,11 +75,14 @@ in
   # workspace switch (the `workspace>>` event; moving focus to the other
   # monitor sends only `focusedmon>>`, so it doesn't change the wallpaper).
   systemd.user.services.wallpaper-on-workspace = {
+    # Started by hyprpaper, not graphical-session.target: hyprpaper is
+    # ordered after that target, and a target is ordered after what it
+    # wants, so WantedBy=graphical-session.target formed a cycle and systemd
+    # dropped this unit at login.
     Unit = {
       Description = "Change the wallpaper on every workspace switch";
       After = [ "hyprpaper.service" ];
-      Requisite = [ "hyprpaper.service" ];
-      PartOf = [ "graphical-session.target" ];
+      PartOf = [ "hyprpaper.service" ];
     };
     Service = {
       ExecStart = lib.getExe (
@@ -95,6 +98,6 @@ in
       Restart = "always";
       RestartSec = 2;
     };
-    Install.WantedBy = [ "graphical-session.target" ];
+    Install.WantedBy = [ "hyprpaper.service" ];
   };
 }
