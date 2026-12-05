@@ -12,6 +12,8 @@ let
     coreutils
     dconf # Colors.qml reads/watches the darkman color-scheme key
     gawk
+    pciutils # lspci: PCI device names in the power table
+    usbutils # lsusb: names for USB devices without a product string
     lsof
     ripgrep
     procps

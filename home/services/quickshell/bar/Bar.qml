@@ -71,6 +71,7 @@ PanelWindow {
             Comms {}
             Tray {}
             Resources {}
+            Power {}
             Network {}
             Bluetooth {}
             Battery {}

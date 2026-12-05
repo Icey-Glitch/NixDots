@@ -17,6 +17,7 @@ Item {
 
     property color valueColor: Colors.foreground
     property color textColor: Colors.overlay
+    readonly property bool hasWatts: PowerState.cpuWatts >= 0
 
     // Prevents this component making the bar's elements shift around
     RowLayout {
@@ -25,10 +26,12 @@ Item {
         anchors.centerIn: parent
 
         Repeater {
-            model: 2
+            // widest texts each column shows
+            model: [root.hasWatts ? "CPU 88.8W" : "100%", "100%"]
             Text {
+                required property string modelData
                 font.pointSize: root.textSize
-                text: "100%"
+                text: modelData
             }
         }
     }
@@ -38,7 +41,7 @@ Item {
         anchors.centerIn: parent
 
         HoverTooltip {
-            text: ResourcesState.cpu_freq
+            text: root.hasWatts ? `${ResourcesState.cpu_freq}, package ${PowerState.cpuWatts.toFixed(1)} W` : ResourcesState.cpu_freq
 
             ColumnLayout {
                 spacing: root.spacing
@@ -46,7 +49,7 @@ Item {
                 Text {
                     color: root.textColor
                     font.pointSize: root.textSize
-                    text: "CPU"
+                    text: root.hasWatts ? `CPU ${PowerState.cpuWatts.toFixed(1)}W` : "CPU"
                     Layout.alignment: Qt.AlignCenter
                 }
                 Text {
