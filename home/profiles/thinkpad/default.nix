@@ -9,6 +9,7 @@
     ../../programs
     ../../programs/games
     ../../programs/wayland
+    ../../programs/rdp.nix
     ../../services/quickshell
 
     # services

@@ -36,6 +36,7 @@
     "nur": "github:nix-community/NUR",
     "quickshell": "git+https://git.outfoxxed.me/outfoxxed/quickshell",
     "stremio": "github:Stremio/stremio-linux-shell",
+    "sunbird": "https://github.com/sunbird-tools/sunbird/releases/download/{tag}/libphoenix-linux-x86_64.so",
     "systems": "github:nix-systems/default-linux",
     "tack": "github:manic-systems/tack",
     "tailray": "github:NotAShelf/tailray",
@@ -362,6 +363,14 @@
     "lastModified": 1791390980,
     "tag": "v1.2.2",
     "version": "1.2.2"
+  },
+  "sunbird": {
+    "type": "fixed",
+    "url": "https://github.com/sunbird-tools/sunbird/releases/download/v0.8.1/libphoenix-linux-x86_64.so",
+    "sha256": "sha256-vwpo/y7fbVGxsEVItaSmar1DZQ8n5QAqVdc65SY+OmU=",
+    "unpack": "file",
+    "tag": "v0.8.1",
+    "version": "0.8.1"
   },
   "systems": {
     "type": "github",

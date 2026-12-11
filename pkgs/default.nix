@@ -65,6 +65,12 @@
           version = pkgs.lib.removePrefix "v" inputs._meta.stremio.tag;
         };
         wl-ocr = pkgs.callPackage ./wl-ocr { };
+
+        # Discord Phoenix + Sunbird's loader, both pinned (see pkgs/sunbird)
+        sunbird = pkgs.callPackage ./sunbird {
+          loaderSo = inputs.sunbird;
+          version = pkgs.lib.removePrefix "v" inputs._meta.sunbird.tag;
+        };
       };
     };
 }

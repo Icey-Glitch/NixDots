@@ -1,6 +1,7 @@
 {
   pkgs,
   inputs,
+  self,
   ...
 }:
 {
@@ -9,6 +10,9 @@
   ];
   home.packages = [
     inputs.arrpc.packages.${pkgs.system}.arrpc
+    # Discord Phoenix (native client, alpha) with Sunbird's plugins; Vesktop
+    # below stays as the fallback while Phoenix is in early access
+    self.packages.${pkgs.stdenv.hostPlatform.system}.sunbird
   ];
 
   programs.nixcord = {
