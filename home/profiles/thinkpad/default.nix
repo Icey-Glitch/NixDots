@@ -9,6 +9,8 @@
     ../../programs
     ../../programs/games
     ../../programs/wayland
+    ../../programs/rdp.nix
+    ../../programs/librepods.nix
     ../../services/quickshell
 
     # services

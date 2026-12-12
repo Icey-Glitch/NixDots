@@ -107,6 +107,27 @@
   environment.variables.LIBVA_DRIVER_NAME = "iHD";
 
   services = {
+    # AirPods stem press -> F24, which hosts/thinkpad/hyprland.nix binds to
+    # pause + mute (or unmute + resume); double squeeze (KEY_NEXTSONG) -> F23,
+    # bound there to `next`. Both prefer Spotify over other players. BlueZ
+    # exposes the AirPods' AVRCP controls as "AirPods Pro (AVRCP)", vendor
+    # 004c product 2024; a squeeze sends KEY_PAUSECD while playing (KEY_PLAYCD
+    # otherwise). Only that device is remapped, so keyboard media keys are
+    # untouched.
+    # (kanata, the other remapper here, is only enabled on io.)
+    keyd = {
+      enable = true;
+      keyboards.airpods = {
+        ids = [ "004c:2024" ];
+        settings.main = {
+          playcd = "f24";
+          pausecd = "f24";
+          playpause = "f24";
+          nextsong = "f23";
+        };
+      };
+    };
+
     # The quickshell bar turns the RAPL energy counters (package, cores,
     # graphics, DRAM, psys) into watts. The kernel makes them root-only
     # (CVE-2020-8694, "Platypus": they leak power side channels); single-user

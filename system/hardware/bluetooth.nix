@@ -25,6 +25,10 @@
     # WirePlumber 0.5 section name; the old 0.4 "bluez_monitor.properties"
     # was silently ignored.
     "monitor.bluez.properties" = {
+      # LibrePods: a dummy AVRCP player lets AirPods' play/pause and ear
+      # detection drive media. Replaces mpris-proxy, which LibrePods' README
+      # says conflicts with it and breaks media controls.
+      "bluez5.dummy-avrcp-player" = true;
       "bluez5.enable-sbc-xq" = true;
       "bluez5.enable-msbc" = true;
       "bluez5.enable-hw-volume" = true;
@@ -40,12 +44,6 @@
         "bap_source"
       ];
     };
-  };
-
-  systemd.user.services.mpris-proxy = {
-    description = "Mpris proxy";
-    wantedBy = [ "default.target" ];
-    serviceConfig.ExecStart = "${pkgs.bluez}/bin/mpris-proxy";
   };
 
   # https://github.com/NixOS/nixpkgs/issues/114222

@@ -225,3 +225,10 @@ url = "github:glanch/nixos-vfio/additional_device_xml"
 
 [inputs.vicinae]
 url = "github:vicinaehq/vicinae"
+
+[inputs.sunbird]
+url = "https://github.com/sunbird-tools/sunbird/releases/download/{tag}/libphoenix-linux-x86_64.so"
+type = "fixed"
+unpack = "file"
+tag = "v{version}"
+tags_from = "github:sunbird-tools/sunbird"
