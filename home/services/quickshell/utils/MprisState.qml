@@ -40,7 +40,7 @@ Singleton {
 
     function playerDestroyed(player: MprisPlayer) {
         players.delete(player);
-        lastPlayer = players[players.size] ?? null;
+        lastPlayer = players.size > 0 ? Array.from(players)[players.size - 1] : null;
 
         updatePlayer();
     }

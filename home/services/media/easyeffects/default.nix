@@ -16,7 +16,12 @@
 # Vicinae: every preset gets an "EQ: <preset>" script command, plus
 # "EQ: Toggle Bypass", "EQ: Current Preset", "EQ: Quieter" and "EQ: Louder".
 # They talk to the running EasyEffects over its local socket ($XDG_RUNTIME_DIR/EasyEffectsServer).
-{ lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   autoeqDir = ./autoeq;
 
@@ -137,7 +142,8 @@ let
     clipping-range = 6.0;
   };
 
-  hasFir = name: builtins.pathExists (autoeqDir + "/${name}.wav");
+  hasFir =
+    name: config.services.easyeffects.useConvolver && builtins.pathExists (autoeqDir + "/${name}.wav");
 
   mkPreset = name: {
     output = {
@@ -195,41 +201,58 @@ let
   slug = name: lib.toLower (lib.replaceStrings [ " " "(" ")" ] [ "-" "" "" ] name);
 in
 {
-  services.easyeffects = {
-    enable = true;
-    extraPresets = lib.genAttrs presetNames mkPreset;
+  options.services.easyeffects.useConvolver = lib.mkOption {
+    type = lib.types.bool;
+    default = true;
+    description = "Prefer AutoEq FIR convolver presets over 10-band IIR parametric EQ.";
   };
 
-  xdg.dataFile =
-    lib.listToAttrs (
-      map (
-        name: lib.nameValuePair "easyeffects/irs/${name}.irs" { source = autoeqDir + "/${name}.wav"; }
-      ) (builtins.filter hasFir presetNames)
-    )
-    // lib.listToAttrs (
-      map (
-        name:
-        lib.nameValuePair "vicinae/scripts/eq-${slug name}.sh" (
-          mkScript "EQ: ${name}" ''
-            ${ee} ${lib.escapeShellArg "load_preset:output:${name}"} >/dev/null || exit 1
-            ${ee} "global_bypass:0" >/dev/null
-            echo ${lib.escapeShellArg "EQ: ${name}"}
-          ''
-        )
-      ) presetNames
-    )
-    // {
-      "vicinae/scripts/eq-toggle-bypass.sh" = mkScript "EQ: Toggle Bypass" ''
-        ${ee} "toggle_global_bypass" >/dev/null || exit 1
-        if [ "$(${ee} get_global_bypass)" = 1 ]; then echo "EQ off (bypassed)"; else echo "EQ on"; fi
-      '';
-      "vicinae/scripts/eq-current-preset.sh" = mkScript "EQ: Current Preset" ''
-        preset=$(${ee} "get_last_loaded_preset:output") || exit 1
-        if [ "$(${ee} get_global_bypass)" = 1 ]; then state=" (bypassed)"; else state=""; fi
-        vol=$(${ee} "get_property:output:loudness:0:volume")
-        echo "EQ: ''${preset:-none}$state, level ''${vol%%.*} dB"
-      '';
-      "vicinae/scripts/eq-quieter.sh" = mkScript "EQ: Quieter" "${stepVolume} -5";
-      "vicinae/scripts/eq-louder.sh" = mkScript "EQ: Louder" "${stepVolume} 5";
+  config = {
+    services.easyeffects = {
+      enable = true;
+      extraPresets = lib.genAttrs presetNames mkPreset;
+      settings.EffectsPipelines = {
+        # Output-only AutoEq presets; disabling input processing stops EasyEffects
+        # from running ee_sie_* nodes and inserting itself before mic denoising.
+        processAllInputs = lib.mkDefault false;
+        excludeMonitorStreams = lib.mkDefault true;
+        ignoreSystemNotifications = lib.mkDefault true;
+        inactivityTimerEnable = lib.mkDefault true;
+        inactivityTimeout = lib.mkDefault 10;
+      };
     };
+
+    xdg.dataFile =
+      lib.listToAttrs (
+        map (
+          name: lib.nameValuePair "easyeffects/irs/${name}.irs" { source = autoeqDir + "/${name}.wav"; }
+        ) (builtins.filter hasFir presetNames)
+      )
+      // lib.listToAttrs (
+        map (
+          name:
+          lib.nameValuePair "vicinae/scripts/eq-${slug name}.sh" (
+            mkScript "EQ: ${name}" ''
+              ${ee} ${lib.escapeShellArg "load_preset:output:${name}"} >/dev/null || exit 1
+              ${ee} "global_bypass:0" >/dev/null
+              echo ${lib.escapeShellArg "EQ: ${name}"}
+            ''
+          )
+        ) presetNames
+      )
+      // {
+        "vicinae/scripts/eq-toggle-bypass.sh" = mkScript "EQ: Toggle Bypass" ''
+          ${ee} "toggle_global_bypass" >/dev/null || exit 1
+          if [ "$(${ee} get_global_bypass)" = 1 ]; then echo "EQ off (bypassed)"; else echo "EQ on"; fi
+        '';
+        "vicinae/scripts/eq-current-preset.sh" = mkScript "EQ: Current Preset" ''
+          preset=$(${ee} "get_last_loaded_preset:output") || exit 1
+          if [ "$(${ee} get_global_bypass)" = 1 ]; then state=" (bypassed)"; else state=""; fi
+          vol=$(${ee} "get_property:output:loudness:0:volume")
+          echo "EQ: ''${preset:-none}$state, level ''${vol%%.*} dB"
+        '';
+        "vicinae/scripts/eq-quieter.sh" = mkScript "EQ: Quieter" "${stepVolume} -5";
+        "vicinae/scripts/eq-louder.sh" = mkScript "EQ: Louder" "${stepVolume} 5";
+      };
+  };
 }

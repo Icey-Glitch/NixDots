@@ -27,7 +27,7 @@
 
     # wayland-specific
     #    ../../services/wayland/gammastep.nix
-    ../../services/wayland/hyprpaper.nix
+    ../../services/wayland/superbg.nix
     ../../services/wayland/hypridle.nix
 
     # terminal emulators

@@ -28,61 +28,63 @@ Loader {
         return out;
     }
 
-    active: tables.length > 0
-    visible: show && active
+    active: show && tables.length > 0
+    visible: active
 
     anchors.fill: parent
 
-    ToolTip {
-        id: tooltip
+    sourceComponent: Component {
+        ToolTip {
+            id: tooltip
 
-        visible: parent.visible
-        popupType: Popup.Window
-        delay: 500
+            visible: root.visible
+            popupType: Popup.Window
+            delay: 500
 
-        x: parent.x + parent.width / 2 - width / 2
-        y: parent.y + parent.height + Config.padding
+            x: root.x + root.width / 2 - width / 2
+            y: root.y + root.height + Config.padding
 
-        contentItem: RowLayout {
-            spacing: Config.spacing * 4
+            contentItem: RowLayout {
+                spacing: Config.spacing * 4
 
-            Repeater {
-                model: root.tables
+                Repeater {
+                    model: root.tables
 
-                GridLayout {
-                    id: grid
-                    required property var modelData
+                    GridLayout {
+                        id: grid
+                        required property var modelData
 
-                    Layout.alignment: Qt.AlignTop
-                    columns: root.columns
-                    columnSpacing: Config.spacing * 2
-                    rowSpacing: 1
+                        Layout.alignment: Qt.AlignTop
+                        columns: root.columns
+                        columnSpacing: Config.spacing * 2
+                        rowSpacing: 1
 
-                    Repeater {
-                        model: root.cells(grid.modelData)
+                        Repeater {
+                            model: root.cells(grid.modelData)
 
-                        Text {
-                            required property var modelData
+                            Text {
+                                required property var modelData
 
-                            Layout.columnSpan: modelData.span
-                            Layout.fillWidth: modelData.kind === "section"
-                            Layout.topMargin: modelData.kind === "section" ? Config.padding * 2 : 0
-                            horizontalAlignment: modelData.kind === "value" ? Text.AlignRight : Text.AlignLeft
+                                Layout.columnSpan: modelData.span
+                                Layout.fillWidth: modelData.kind === "section"
+                                Layout.topMargin: modelData.kind === "section" ? Config.padding * 2 : 0
+                                horizontalAlignment: modelData.kind === "value" ? Text.AlignRight : Text.AlignLeft
 
-                            text: modelData.text
-                            font.bold: modelData.kind === "section" || modelData.kind === "header"
-                            color: modelData.kind === "note" || modelData.kind === "header" ? Colors.overlay : Colors.foreground
+                                text: modelData.text
+                                font.bold: modelData.kind === "section" || modelData.kind === "header"
+                                color: modelData.kind === "note" || modelData.kind === "header" ? Colors.overlay : Colors.foreground
+                            }
                         }
                     }
                 }
             }
-        }
 
-        background: Squircle {
-            color: Colors.bgBlur
-            strokeWidth: 1
-            strokeColor: Colors.border
-            useInnerStroke: true
+            background: Squircle {
+                color: Colors.bgBlur
+                strokeWidth: 1
+                strokeColor: Colors.border
+                useInnerStroke: true
+            }
         }
     }
 }

@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Hyprland
@@ -44,31 +43,19 @@ WrapperMouseArea {
         Repeater {
             id: repeater
 
-            model: ScriptModel {
-                objectProp: "index"
-                values: {
-                    const workspaces = Hyprland.workspaces.values;
-                    const base = root.baseWorkspace;
-                    return Array.from({
-                        length: root.shownWorkspaces
-                    }, (_, i) => ({
-                                index: base + i,
-                                workspace: workspaces.find(w => w.id == base + i)
-                            }));
-                }
-            }
+            model: root.shownWorkspaces
 
             Rectangle {
+                id: pill
+
                 color: "transparent"
-                required property var modelData
+                required property int index
+                readonly property int wsId: root.baseWorkspace + index
+                readonly property var workspace: Hyprland.workspaces.values.find(w => w.id === wsId) ?? null
+                readonly property bool isFocused: workspace?.focused ?? false
 
                 implicitHeight: parent.height
-                implicitWidth: {
-                    if (modelData.workspace?.focused ?? false) {
-                        return parent.height;
-                    }
-                    return parent.height * 0.3;
-                }
+                implicitWidth: isFocused ? parent.height : parent.height * 0.3
 
                 Behavior on implicitWidth {
                     NumberAnimation {
@@ -79,15 +66,10 @@ WrapperMouseArea {
 
                 WrapperMouseArea {
                     id: ws
-                    property var modelData: parent.modelData
+
                     anchors {
                         fill: parent
-                        margins: {
-                            if (ws.modelData.workspace?.focused ?? false) {
-                                return parent.height * 0.3;
-                            }
-                            return parent.height * 0.35;
-                        }
+                        margins: pill.isFocused ? parent.height * 0.3 : parent.height * 0.35
                         leftMargin: 0
                         rightMargin: 0
 
@@ -99,35 +81,20 @@ WrapperMouseArea {
                         }
                     }
 
-                    onPressed: Hyprland.dispatch(`hl.dsp.focus({workspace = ${modelData.index}})`)
+                    onPressed: Hyprland.dispatch(`hl.dsp.focus({workspace = ${pill.wsId}})`)
 
-                    Item {
+                    Rectangle {
+                        id: wsRect
+                        radius: height / 2
                         anchors.fill: parent
 
-                        Rectangle {
-                            id: wsRect
-                            radius: height / 2
-
-                            anchors.fill: parent
-
-                            Behavior on color {
-                                ColorAnimation {
-                                    duration: 325
-                                    easing.type: Easing.OutQuint
-                                }
-                            }
-                            color: {
-                                ws.modelData.workspace ?? false ? Colors.monitorColors[ws.modelData.workspace?.monitor?.id ?? 0] : Colors.bgBar;
+                        Behavior on color {
+                            ColorAnimation {
+                                duration: 325
+                                easing.type: Easing.OutQuint
                             }
                         }
-                        MultiEffect {
-                            source: wsRect
-                            anchors.fill: wsRect
-                            shadowEnabled: Config.shadowEnabled
-                            shadowVerticalOffset: Config.shadowVerticalOffset
-                            blurMax: Config.blurMax
-                            opacity: Config.shadowOpacity
-                        }
+                        color: pill.workspace ? (Colors.monitorColors[pill.workspace.monitor?.id ?? 0] ?? Colors.foreground) : Colors.bgBar
                     }
                 }
             }

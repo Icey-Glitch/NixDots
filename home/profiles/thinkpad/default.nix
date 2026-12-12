@@ -22,12 +22,25 @@
     ../../services/system/udiskie.nix
 
     # wayland-specific
-    ../../services/wayland/hyprpaper.nix
+    ../../services/wayland/superbg.nix
     ../../services/wayland/hypridle.nix
 
     # terminal emulators
     ../../terminal/emulators/foot.nix
   ];
+
+  services.easyeffects = {
+    # 10-band IIR EQ avoids FIR convolution & kernel resampling overhead on battery.
+    useConvolver = false;
+    settings = {
+      EffectsPipelines = {
+        inactivityTimeout = 5;
+        enableLevelMetersAnimation = false;
+        levelMetersFpsCap = 15;
+      };
+      Spectrum.state = false;
+    };
+  };
 
   wayland.windowManager.hyprland.settings = {
     misc = {

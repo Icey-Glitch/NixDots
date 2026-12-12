@@ -9,33 +9,35 @@ Loader {
     required property string text
     property bool show: false
 
-    active: text !== ""
-    visible: show && active
+    active: show && text !== ""
+    visible: active
 
     anchors.fill: parent
 
-    ToolTip {
-        id: tooltip
+    sourceComponent: Component {
+        ToolTip {
+            id: tooltip
 
-        visible: parent.visible
-        popupType: Popup.Window
+            visible: root.visible
+            popupType: Popup.Window
 
-        text: parent.text
-        delay: 500
+            text: root.text
+            delay: 500
 
-        x: parent.x + parent.width / 2 - width / 2
-        y: parent.y + parent.height + Config.padding
+            x: root.x + root.width / 2 - width / 2
+            y: root.y + root.height + Config.padding
 
-        contentItem: Text {
-            text: tooltip.text
-            font: tooltip.font
-        }
+            contentItem: Text {
+                text: tooltip.text
+                font: tooltip.font
+            }
 
-        background: Squircle {
-            color: Colors.bgBlur
-            strokeWidth: 1
-            strokeColor: Colors.border
-            useInnerStroke: true
+            background: Squircle {
+                color: Colors.bgBlur
+                strokeWidth: 1
+                strokeColor: Colors.border
+                useInnerStroke: true
+            }
         }
     }
 }

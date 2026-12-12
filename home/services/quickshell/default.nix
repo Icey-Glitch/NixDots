@@ -41,7 +41,7 @@ let
         After = "graphical-session.target";
       };
       Service = {
-        Environment = "PATH=/run/wrappers/bin:${lib.makeBinPath dependencies} QML2_IMPORT_PATH=${QML2_IMPORT_PATH} QSG_RHI_BACKEND=vulkan";
+        Environment = "PATH=/run/wrappers/bin:${lib.makeBinPath dependencies} QML2_IMPORT_PATH=${QML2_IMPORT_PATH}";
         ExecStart = "${lib.getExe quickshell} -p %h/.config/quickshell/${name}.qml";
         Restart = "on-failure";
       };

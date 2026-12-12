@@ -25,7 +25,7 @@
 
     # wayland-specific
     ../../services/wayland/gammastep.nix
-    ../../services/wayland/hyprpaper.nix
+    ../../services/wayland/superbg.nix
     ../../services/wayland/hypridle.nix
     ../../services/wayland/hyprland-theme.nix
 

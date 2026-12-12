@@ -134,35 +134,34 @@ Singleton {
         return "<unset>";
     }
 
-    // Check whether cameras exist so we know whether to start polling
+    // Check whether /dev/video0 exists so we know whether to start polling
     Process {
         running: true
-        command: ["sh", "-c", "ls -1 /dev/video*"]
-        stdout: StdioCollector {
-            onStreamFinished: () => {
-                if (text != "") {
-                    cameraCheckTimer.repeat = true;
-                    cameraCheckTimer.running = true;
-                }
+        command: ["test", "-e", "/dev/video0"]
+        onExited: exitCode => {
+            if (exitCode === 0) {
+                cameraCheckProcess.running = true;
+                cameraCheckTimer.running = true;
             }
         }
     }
 
     Timer {
         id: cameraCheckTimer
-        interval: 1000
+        interval: 3000
+        repeat: true
         running: false
         onTriggered: cameraCheckProcess.running = true
     }
 
     Process {
         id: cameraCheckProcess
-        running: true
+        running: false
         // Currently using /dev/video0. On my `io` machine /dev/video2 is the
         // infrared camera, which is only used by Howdy for facial auth.
         // I don't wanna poll that since it'll trigger the camera indicator for
         // a bit right after unlocking the screen.
-        command: ["sh", "-c", "lsof /dev/video0 >/dev/null"]
+        command: ["sh", "-c", "lsof -n -P -w /dev/video0 >/dev/null 2>&1"]
         onExited: (exitCode, exitStatus) => root.cameraActiveRaw = exitCode == 0
     }
 }

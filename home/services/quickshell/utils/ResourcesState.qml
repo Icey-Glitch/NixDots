@@ -7,54 +7,50 @@ import QtQuick
 Singleton {
     id: root
 
-    property int cpu_percent
-    property string cpu_freq
-    property int mem_percent
-    property string mem_used
+    property int cpu_percent: 0
+    property string cpu_freq: ""
+    property int mem_percent: 0
+    property string mem_used: ""
+
+    property real _prevActive: 0
+    property real _prevTotal: 0
 
     Process {
-        id: process_cpu_percent
+        id: statsProc
         running: true
-        command: ["sh", "-c", "top -bn1 | rg '%Cpu' | awk '{print 100-$8}'"]
-        stdout: SplitParser {
-            onRead: data => root.cpu_percent = Math.round(data)
-        }
-    }
-
-    Process {
-        id: process_cpu_freq
-        running: true
-        command: ["sh", "-c", "lscpu --parse=MHZ"]
+        command: [
+            "awk",
+            'FILENAME=="/proc/stat"&&$1=="cpu"{print "CPU",$2+$3+$4+$7+$8+$9,$2+$3+$4+$5+$6+$7+$8+$9;nextfile} FILENAME=="/proc/meminfo"&&$1=="MemTotal:"{mt=$2} FILENAME=="/proc/meminfo"&&$1=="MemAvailable:"{ma=$2;print "MEM",mt,ma;nextfile} FILENAME=="/proc/cpuinfo"&&$1=="cpu"&&$2=="MHz"{s+=$4;n++} END{if(n>0)printf "MHZ %.0f\\n",s/n}',
+            "/proc/stat",
+            "/proc/meminfo",
+            "/proc/cpuinfo"
+        ]
         stdout: StdioCollector {
             id: collector
             onStreamFinished: () => {
-                const data = collector.text
-                // delete the first 4 lines (comments)
-                const mhz = data.split("\n").slice(4);
-                // compute mean frequency
-                const total = mhz.reduce((acc, e) => acc + Number(e), 0)
-                const freq = total / mhz.length;
-
-                root.cpu_freq = Math.round(freq) + " MHz";
+                for (const line of collector.text.trim().split("\n")) {
+                    const f = line.split(" ");
+                    if (f[0] === "CPU") {
+                        const active = Number(f[1]);
+                        const total = Number(f[2]);
+                        if (root._prevTotal > 0 && total > root._prevTotal)
+                            root.cpu_percent = Math.round(((active - root._prevActive) / (total - root._prevTotal)) * 100);
+                        root._prevActive = active;
+                        root._prevTotal = total;
+                    } else if (f[0] === "MEM") {
+                        const mt = Number(f[1]);
+                        const ma = Number(f[2]);
+                        if (mt > 0) {
+                            const usedKB = Math.max(0, mt - ma);
+                            root.mem_percent = Math.round((usedKB / mt) * 100);
+                            const usedBytes = usedKB * 1024;
+                            root.mem_used = usedBytes >= 1e9 ? `${(usedBytes / 1e9).toFixed(1)}G` : `${Math.round(usedBytes / 1e6)}M`;
+                        }
+                    } else if (f[0] === "MHZ") {
+                        root.cpu_freq = `${f[1]} MHz`;
+                    }
+                }
             }
-        }
-    }
-
-    Process {
-        id: process_mem_percent
-        running: true
-        command: ["sh", "-c", "free | awk 'NR==2{print $3/$2*100}'"]
-        stdout: SplitParser {
-            onRead: data => root.mem_percent = Math.round(data)
-        }
-    }
-
-    Process {
-        id: process_mem_used
-        running: true
-        command: ["sh", "-c", "free --si -h | awk 'NR==2{print $3}'"]
-        stdout: SplitParser {
-            onRead: data => root.mem_used = data
         }
     }
 
@@ -62,11 +58,6 @@ Singleton {
         interval: 2000
         running: true
         repeat: true
-        onTriggered: () => {
-            process_cpu_percent.running = true
-            process_cpu_freq.running = true
-            process_mem_percent.running = true
-            process_mem_used.running = true
-        }
+        onTriggered: statsProc.running = true
     }
 }

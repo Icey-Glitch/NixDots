@@ -37,6 +37,7 @@
     "quickshell": "git+https://git.outfoxxed.me/outfoxxed/quickshell",
     "stremio": "github:Stremio/stremio-linux-shell",
     "sunbird": "https://github.com/sunbird-tools/sunbird/releases/download/{tag}/libphoenix-linux-x86_64.so",
+    "superbg": "github:Icey-Glitch/superbg",
     "systems": "github:nix-systems/default-linux",
     "tack": "github:manic-systems/tack",
     "tailray": "github:NotAShelf/tailray",
@@ -371,6 +372,14 @@
     "unpack": "file",
     "tag": "v0.8.1",
     "version": "0.8.1"
+  },
+  "superbg": {
+    "type": "github",
+    "owner": "Icey-Glitch",
+    "repo": "superbg",
+    "rev": "dae4d607911b0f871f8e698682e751dfde0d317f",
+    "narHash": "sha256-bWl4nP4nT9o22f6rX8zuHvNicL1hjVLMD5QQoYjb4Og=",
+    "lastModified": 1797110887
   },
   "systems": {
     "type": "github",
