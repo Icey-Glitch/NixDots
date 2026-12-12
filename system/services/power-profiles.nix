@@ -36,7 +36,7 @@ _:
       # Update the registers every this many seconds
       Update_Rate_s: 5
       # Max package power for time window #1
-      PL1_Tdp_W: 30
+      PL1_Tdp_W: 27
       # Time window #1 duration
       PL1_Duration_s: 28
       # Max package power for time window #2

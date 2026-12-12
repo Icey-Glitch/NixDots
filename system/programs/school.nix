@@ -1,4 +1,4 @@
-{pkgs, ...}: {
+{ pkgs, ... }: {
   environment.systemPackages = with pkgs; [
     gns3-gui
     inetutils
@@ -12,7 +12,7 @@
   };
 
   # Allow plugdev group to use Analog Devices' ADALM Pluto devices
-  users.groups.plugdev = {};
+  users.groups.plugdev = { };
   users.users.icey.extraGroups = [
     "plugdev"
     "docker"

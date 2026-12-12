@@ -1,4 +1,9 @@
-{ config, self, ... }:
+{
+  config,
+  lib,
+  self,
+  ...
+}:
 {
   imports = [
     # editors
@@ -30,10 +35,11 @@
   ];
 
   # quickshell (bar, notifications, sidebar, OSD) reads its QML straight from
-  # the repo checkout, so edits apply on restart without a rebuild. Upstream
-  # links this by hand (see home/services/quickshell/README.md).
-  xdg.configFile."quickshell".source =
-    config.lib.file.mkOutOfStoreSymlink "/home/icey/Git/newdots/NixDots/home/services/quickshell";
+  # the repo checkout, so edits apply on restart without a rebuild. Forced over
+  # home/services/quickshell, which copies the QML into the store instead.
+  xdg.configFile."quickshell".source = lib.mkForce (
+    config.lib.file.mkOutOfStoreSymlink "/home/icey/Git/newdots/NixDots/home/services/quickshell"
+  );
 
   # Put the bar, sidebar and OSD on the Dell (utils/Config.qml).
   systemd.user.sessionVariables.QS_MONITOR = "HDMI-A-1";

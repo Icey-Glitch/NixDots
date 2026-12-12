@@ -18,8 +18,9 @@ let
       hash = "sha256-vMoGC1v0bK99rHt0OSvCgXucw9T8X8reSa814rBDKz0=";
     };
     hdrToys = pkgs.fetchzip {
-      url = "https://github.com/natural-harmonia-gropius/hdr-toys/archive/refs/heads/master.zip";
-      hash = "sha256-cXa4hXJh083vvkgZG1qkHShxfm1ErQ3xahHrhQCfRCc=";
+      # pinned: a moving branch URL breaks this hash on every upstream commit
+      url = "https://github.com/natural-harmonia-gropius/hdr-toys/archive/c8868fb693a0e5af1b02f84263c61bd4647ce9ab.zip";
+      hash = "sha256-sLuZYRaVzZJk/X4RbUDsyvjssdonRcOuJ3LVUtg56xE=";
     };
   };
 in
