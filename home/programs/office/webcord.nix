@@ -9,14 +9,14 @@
     inputs.nixcord.homeModules.nixcord
   ];
   home.packages = [
-    inputs.arrpc.packages.${pkgs.system}.arrpc
-    # Discord Phoenix (native client, alpha) with Sunbird's plugins; Vesktop
-    # below stays as the fallback while Phoenix is in early access
+    # inputs.arrpc.packages.${pkgs.system}.arrpc # disabled with services.arrpc below
+    # Discord Phoenix (native client, alpha) with Sunbird's plugins
+    # (Vesktop below is disabled for now; flip both enables and the arrpc line to bring it back)
     self.packages.${pkgs.stdenv.hostPlatform.system}.sunbird
   ];
 
   programs.nixcord = {
-    enable = true;
+    enable = false; # Vesktop, disabled for now
     vesktop.enable = true;
     config = {
       themeLinks = [
@@ -32,6 +32,6 @@
     };
   };
 
-  # enable arRPC service, adds arRPC to home-packages and starts the systemd service for you
-  services.arrpc.enable = true;
+  # arRPC (Discord rich presence for Vesktop), disabled along with it
+  services.arrpc.enable = false;
 }
