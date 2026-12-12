@@ -16,6 +16,12 @@
     # ~100% of the time. See the wwan rfkill rule below.
     blacklistedKernelModules = [ "iosm" ];
 
+    # Keep USB Bluetooth (btusb) out of autosuspend; combined with powertop and
+    # S3/S4 sleep it otherwise drops out or wedges on resume.
+    extraModprobeConfig = ''
+      options btusb enable_autosuspend=0
+    '';
+
     kernelParams = [
       "quiet"
       "loglevel=3"
@@ -83,7 +89,45 @@
   # hibernate + resume cycle costs ~0.2 Wh and ~20 s, about what 20-30 min of
   # S3 costs, so short breaks stay instant and overnight sleep costs nothing.
   # On AC it never hibernates (HibernateOnACPower defaults to no).
-  systemd.sleep.settings.Sleep.HibernateDelaySec = "2h";
+  systemd = {
+    sleep.settings.Sleep.HibernateDelaySec = "2h";
+
+    # Intel Bluetooth (btusb) on the T480 can wedge across S3/S4 sleep.
+    # Unload it cleanly before sleep and reload + restart bluetoothd on wake.
+    services.bluetooth-sleep-prep = {
+      description = "Unload btusb before sleep";
+      wantedBy = [ "sleep.target" ];
+      before = [ "sleep.target" ];
+      unitConfig.DefaultDependencies = false;
+      serviceConfig.Type = "oneshot";
+      script = ''
+        ${pkgs.systemd}/bin/systemctl stop bluetooth.service || true
+        ${pkgs.kmod}/bin/modprobe -r btusb || true
+      '';
+    };
+
+    services.bluetooth-resume = {
+      description = "Reload btusb and restart bluetooth after sleep";
+      wantedBy = [
+        "suspend.target"
+        "hibernate.target"
+        "hybrid-sleep.target"
+        "suspend-then-hibernate.target"
+      ];
+      after = [
+        "suspend.target"
+        "hibernate.target"
+        "hybrid-sleep.target"
+        "suspend-then-hibernate.target"
+      ];
+      unitConfig.DefaultDependencies = false;
+      serviceConfig.Type = "oneshot";
+      script = ''
+        ${pkgs.kmod}/bin/modprobe btusb || true
+        ${pkgs.systemd}/bin/systemctl restart bluetooth.service || true
+      '';
+    };
+  };
   services.logind.settings.Login = {
     HandleLidSwitch = "suspend-then-hibernate";
     HandlePowerKey = lib.mkForce "suspend-then-hibernate";
@@ -95,10 +139,11 @@
 
   security.tpm2.enable = true;
 
-  # powertop --auto-tune puts every USB device into autosuspend, so mice and
-  # keyboards drop out for a moment. Turn it back off for HID devices.
+  # powertop --auto-tune puts every USB device into autosuspend, so mice,
+  # keyboards, and the internal Bluetooth adapter drop out or wedge on wake.
+  # Turn it back off for HID devices and btusb.
   powerManagement.powertop.postStart = ''
-    for intf in /sys/bus/usb/drivers/usbhid/*:*; do
+    for intf in /sys/bus/usb/drivers/usbhid/*:* /sys/bus/usb/drivers/btusb/*:*; do
       ctl="$(readlink -f "$intf")/../power/control"
       [ -w "$ctl" ] && echo on > "$ctl" || true
     done
@@ -143,12 +188,38 @@
       # awake even when empty. Deauthorize it so the kernel never binds it.
       # Re-enable for a session: echo 1 | sudo tee /sys/bus/usb/devices/2-3/authorized
       ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="0bda", ATTR{idProduct}=="0316", ATTR{authorized}="0"
+
+      # Keep USB Bluetooth controllers (class e0/01/01) out of USB autosuspend
+      # across boot and post-sleep re-enumeration.
+      ACTION=="add", SUBSYSTEM=="usb", ATTR{bDeviceClass}=="e0", ATTR{bDeviceSubClass}=="01", ATTR{bDeviceProtocol}=="01", ATTR{power/control}="on"
     '';
 
     # Lowers the CPU energy preference on battery (balanced -> balance_power)
     # and offers a power-saver profile. Only touches EPP/platform_profile, so
     # it coexists with throttled's PL1/PL2 and undervolt.
     power-profiles-daemon.enable = true;
+
+    # Keep laptop audio light and prevent xruns/starvation on battery.
+    pipewire = {
+      inputDenoising.enable = false;
+      extraConfig = {
+        pipewire = {
+          "10-clock-rates"."context.properties" = {
+            "default.clock.allowed-rates" = [
+              44100
+              48000
+            ];
+            "default.clock.quantum" = 1024;
+            "default.clock.min-quantum" = 256;
+            "default.clock.max-quantum" = 2048;
+          };
+          "10-resample-quality"."stream.properties"."resample.quality" = 4;
+        };
+        pipewire-pulse."10-resample-quality"."stream.properties"."resample.quality" = 4;
+        client."10-resample-quality"."stream.properties"."resample.quality" = 4;
+      };
+    };
+
     # for SSD/NVME
     fstrim.enable = true;
   };

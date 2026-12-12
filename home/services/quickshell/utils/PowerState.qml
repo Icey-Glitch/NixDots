@@ -47,26 +47,38 @@ Singleton {
         // BAT <name> <status> <µW> | MAINS <online> | USB <online> <µW>
         // | RAPL <name> <energy µJ> <range µJ>
         // Batteries with scope=Device (mice, headsets) don't power the laptop.
-        command: ["sh", "-c", `
+        command: ["bash", "-c", `
             for d in /sys/class/power_supply/*; do
-                [ "$(cat "$d/scope" 2>/dev/null)" = Device ] && continue
-                case "$(cat "$d/type" 2>/dev/null)" in
+                [ -e "$d" ] || continue
+                read -r scope < "$d/scope" 2>/dev/null || scope=""
+                [ "$scope" = Device ] && continue
+                read -r type < "$d/type" 2>/dev/null || continue
+                case "$type" in
                 Battery)
                     if [ -r "$d/power_now" ]; then
-                        uw=$(cat "$d/power_now")
+                        read -r uw < "$d/power_now" 2>/dev/null || uw=0
                     else
-                        uw=$(( $(cat "$d/current_now" 2>/dev/null || echo 0) * $(cat "$d/voltage_now" 2>/dev/null || echo 0) / 1000000 ))
+                        read -r cur < "$d/current_now" 2>/dev/null || cur=0
+                        read -r volt < "$d/voltage_now" 2>/dev/null || volt=0
+                        uw=$(( cur * volt / 1000000 ))
                     fi
-                    echo "BAT $(basename "$d") $(cat "$d/status" | tr ' ' _) $uw" ;;
+                    read -r status < "$d/status" 2>/dev/null || status=""
+                    echo "BAT \${d##*/} \${status// /_} $uw" ;;
                 Mains)
-                    echo "MAINS $(cat "$d/online")" ;;
+                    read -r online < "$d/online" 2>/dev/null || online=0
+                    echo "MAINS $online" ;;
                 USB)
-                    echo "USB $(cat "$d/online") $(( $(cat "$d/voltage_max" 2>/dev/null || echo 0) / 1000 * $(cat "$d/current_max" 2>/dev/null || echo 0) / 1000 ))" ;;
+                    read -r online < "$d/online" 2>/dev/null || online=0
+                    read -r vmax < "$d/voltage_max" 2>/dev/null || vmax=0
+                    read -r cmax < "$d/current_max" 2>/dev/null || cmax=0
+                    echo "USB $online $(( vmax / 1000 * cmax / 1000 ))" ;;
                 esac
             done
             for d in /sys/class/powercap/intel-rapl:*; do
-                e=$(cat "$d/energy_uj" 2>/dev/null) || continue
-                echo "RAPL $(cat "$d/name") $e $(cat "$d/max_energy_range_uj")"
+                read -r e < "$d/energy_uj" 2>/dev/null || continue
+                read -r name < "$d/name" 2>/dev/null || continue
+                read -r range < "$d/max_energy_range_uj" 2>/dev/null || continue
+                echo "RAPL $name $e $range"
             done`]
         stdout: StdioCollector {
             id: collector
