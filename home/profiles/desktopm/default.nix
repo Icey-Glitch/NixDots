@@ -1,4 +1,9 @@
-{ self, ... }:
+{
+  config,
+  lib,
+  self,
+  ...
+}:
 {
   imports = [
     # editors
@@ -13,8 +18,8 @@
     ../../services/quickshell
 
     # services
-    ../../services/waybar
     ../../services/system/yubikey-gpg.nix
+    ../../services/media/easyeffects
 
     # system services
     ../../services/system/polkit-agent.nix
@@ -28,6 +33,16 @@
     # terminal emulators
     ../../terminal/emulators/foot.nix
   ];
+
+  # quickshell (bar, notifications, sidebar, OSD) reads its QML straight from
+  # the repo checkout, so edits apply on restart without a rebuild. Forced over
+  # home/services/quickshell, which copies the QML into the store instead.
+  xdg.configFile."quickshell".source = lib.mkForce (
+    config.lib.file.mkOutOfStoreSymlink "/home/icey/Git/newdots/NixDots/home/services/quickshell"
+  );
+
+  # Put the bar, sidebar and OSD on the Dell (utils/Config.qml).
+  systemd.user.sessionVariables.QS_MONITOR = "HDMI-A-1";
 
   wayland.windowManager.hyprland.settings = {
     cursor = {

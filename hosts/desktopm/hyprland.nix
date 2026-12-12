@@ -91,5 +91,13 @@
         duration = 2000,
       })
     end)
+
+    -- The Dell (OLED) drops off HDMI entirely when it goes into standby after
+    -- DPMS off, so on wake Hyprland sees a brand-new monitor and hyprpaper
+    -- sometimes misses it, leaving no wallpaper. Restart hyprpaper whenever a
+    -- monitor appears. try-restart is a no-op at login, before hyprpaper runs.
+    hl.on("monitor.added", function()
+      hl.exec_cmd("sleep 1; systemctl --user try-restart hyprpaper.service")
+    end)
   '';
 }
