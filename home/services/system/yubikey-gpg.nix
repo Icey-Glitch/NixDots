@@ -3,6 +3,10 @@
   # Enable GPG agent with SSH support
   programs.gpg = {
     enable = true;
+    # pcscd is on system-wide and claims the YubiKey's CCID interface, so
+    # scdaemon's built-in USB driver gets "No such device" and the card (and
+    # its SSH key) vanishes. Go through pcscd instead (2026-11-28).
+    scdaemonSettings.disable-ccid = true;
   };
 
   services = {
