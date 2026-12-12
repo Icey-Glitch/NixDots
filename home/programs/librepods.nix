@@ -8,7 +8,12 @@
 # Hearing-aid features additionally need `DeviceID = bluetooth:004C:0000:0000`
 # in BlueZ's main.conf. Upstream says to set it only while adjusting them,
 # since AirPods may then disconnect, so it is not set here.
-{ pkgs, lib, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
 let
   # Ear detection switches the AirPods' card profile to "off" when both buds
   # are out and back to A2DP when one goes in. The card name is looked up only
@@ -71,5 +76,46 @@ in
       RestartSec = 5;
     };
     Install.WantedBy = [ "graphical-session.target" ];
+  };
+
+  # Noise-control mode -> EasyEffects preset. LibrePods 0.2.5 has no way to
+  # query the mode (librepods-ctl only sets it), but it logs every mode the
+  # AirPods report ("Noise control mode received: ...NoiseCancellation"), at
+  # info level, which is on by default. Follow that and load the AutoEq preset
+  # measured in the same mode (home/services/media/easyeffects/autoeq).
+  # Adaptive has no measurement; it sits closest to ANC.
+  systemd.user.services.librepods-eq = lib.mkIf config.services.easyeffects.enable {
+    Unit = {
+      Description = "Load the AirPods EQ preset for LibrePods' noise-control mode";
+      After = [ "librepods.service" ];
+      PartOf = [ "librepods.service" ];
+    };
+    Service = {
+      ExecStart = lib.getExe (
+        pkgs.writeShellScriptBin "librepods-eq" ''
+          sock="$XDG_RUNTIME_DIR/EasyEffectsServer"
+          ${pkgs.systemd}/bin/journalctl --user -u librepods.service -f -n 0 -o cat \
+            | while IFS= read -r line; do
+                case "$line" in
+                  *"Noise control mode received:"*) ;;
+                  *) continue ;;
+                esac
+                case "$line" in
+                  *NoiseCancellation* | *Adaptive*) preset="Apple AirPods Pro 2 (ANC)" ;;
+                  *Transparency*) preset="Apple AirPods Pro 2 (Transparency)" ;;
+                  *Off*) preset="Apple AirPods Pro 2 (Passive)" ;;
+                  *) continue ;;
+                esac
+                if printf 'load_preset:output:%s\n' "$preset" \
+                  | ${lib.getExe pkgs.socat} -t 1 - UNIX-CONNECT:"$sock" >/dev/null 2>&1; then
+                  echo "loaded $preset"
+                fi
+              done
+        ''
+      );
+      Restart = "always";
+      RestartSec = 2;
+    };
+    Install.WantedBy = [ "librepods.service" ];
   };
 }
