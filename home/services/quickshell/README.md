@@ -1,10 +1,8 @@
 # quickshell config
 
-To get this config working, run in this directory:
-
-```sh
-ln -s $(pwd) ~/.config/quickshell
-```
+Home Manager installs this directory to `~/.config/quickshell` (see `default.nix`), so
+edits take effect after a rebuild. Remove any old manual `~/.config/quickshell` symlink
+first, or Home Manager will refuse to replace it.
 
 ## Processes
 

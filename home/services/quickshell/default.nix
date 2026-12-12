@@ -12,6 +12,8 @@ let
     coreutils
     dconf # Colors.qml reads/watches the darkman color-scheme key
     gawk
+    pciutils # lspci: PCI device names in the power table
+    usbutils # lsusb: names for USB devices without a product string
     lsof
     ripgrep
     procps
@@ -48,6 +50,13 @@ let
 in
 {
   home.packages = [ quickshell ];
+
+  # The QML lives next to this file; ship it with the generation so the
+  # services work on a fresh machine without a manual symlink.
+  xdg.configFile."quickshell".source = lib.cleanSourceWith {
+    src = ./.;
+    filter = path: _: !(lib.hasSuffix ".nix" path || lib.hasSuffix ".md" path);
+  };
 
   home.sessionVariables.QML2_IMPORT_PATH = QML2_IMPORT_PATH;
 
