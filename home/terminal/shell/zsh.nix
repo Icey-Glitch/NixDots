@@ -92,8 +92,10 @@
       }
 
       ${lib.optionalString config.services.gpg-agent.enable ''
-        gnupg_path=$(ls $XDG_RUNTIME_DIR/gnupg)
-        export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/gnupg/$gnupg_path/S.gpg-agent.ssh"
+        # Ask gpg rather than `ls $XDG_RUNTIME_DIR/gnupg`: that assumed one
+        # hashed subdirectory, but with the default homedir the sockets sit
+        # there directly and the path came out as three lines (2026-11-28).
+        export SSH_AUTH_SOCK="$(gpgconf --list-dirs agent-ssh-socket)"
       ''}
 
       # zlong_alert
