@@ -46,11 +46,11 @@
 }:
 stdenv.mkDerivation (finalAttrs: {
   pname = "discord-phoenix";
-  version = "2.0.100825";
+  version = "2.0.101321";
 
   src = fetchurl {
-    url = "https://development.dl2.discordapp.net/distro/phoenix/development/linux/x64/${finalAttrs.version}/full.distro";
-    sha256 = "0d7c2f8b1e672ef96e0ed293e3a52b7ff204bc97ee136a5787fdfe57bdda5402";
+    url = "https://stable.dl2.discordapp.net/distro/phoenix/stable/linux/x64/${finalAttrs.version}/full.distro";
+    sha256 = "50cbc79631bd1f426f01b775333c0c2d579aa4e565c227d8bbb5fe38c6128577";
   };
 
   nativeBuildInputs = [
