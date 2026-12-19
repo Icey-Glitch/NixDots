@@ -377,9 +377,9 @@
     "type": "github",
     "owner": "Icey-Glitch",
     "repo": "superbg",
-    "rev": "dae4d607911b0f871f8e698682e751dfde0d317f",
-    "narHash": "sha256-bWl4nP4nT9o22f6rX8zuHvNicL1hjVLMD5QQoYjb4Og=",
-    "lastModified": 1797110887
+    "rev": "94c7ef7b8d2e9ded6ff42664f417ce6ecf79311d",
+    "narHash": "sha256-gCs4bn4/j8JkeNzeIQN8xzJsrNVcbyZTXv8Gx5ceG3A=",
+    "lastModified": 1797139933
   },
   "systems": {
     "type": "github",
